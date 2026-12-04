@@ -22,7 +22,7 @@ def increase_brightnessby(amount: int):
     try:
         current_brightness = sbc.get_brightness(display=0)[0]
         new_brightness = min(current_brightness + amount, 100)
-        sbc.set_brightness(new_brightness)
+        sbc.set_brightness(new_brightness, display=0)
         return {"message": f"Brightness increased to {new_brightness}%"}
     except Exception as e:
         raise RuntimeError(f"Failed to increase brightness: {e}")
@@ -32,7 +32,7 @@ def decrease_brightnessby(amount: int):
     try:
         current_brightness = sbc.get_brightness(display=0)[0]
         new_brightness = max(current_brightness - amount, 0)
-        sbc.set_brightness(new_brightness)
+        sbc.set_brightness(new_brightness, display = 0)
         return {"message": f"Brightness decreased to {new_brightness}%"}
     except Exception as e:
         raise RuntimeError(f"Failed to decrease brightness: {e}")

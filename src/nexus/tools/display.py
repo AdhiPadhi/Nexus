@@ -1,10 +1,6 @@
 import screen_brightness_control as sbc
 
 brightness = sbc.get_brightness(0)
-print(f"Current brightness: {brightness}%")
-print(type(brightness))
-sbc.fade_brightness(70)
-
 
 def get_brightness():
     try:

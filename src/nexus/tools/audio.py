@@ -1,10 +1,12 @@
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+from typing import Any, cast
+from pycaw.pycaw import AudioUtilities
 
+device = cast(Any, AudioUtilities.GetSpeakers())
 
 def get_volume():
     try:
         device = AudioUtilities.GetSpeakers()
-        return {"volume": f"{device.volume_percent:.0f}%"}
+        return {"volume": round(device.volume_percent)}
     except Exception as e:
         raise RuntimeError(f"Failed to get volume: {e}")
 
@@ -14,7 +16,7 @@ def set_volume(level: int):
             raise ValueError("Volume level must be between 0 and 100.")
         device = AudioUtilities.GetSpeakers()
         device.volume_percent = level
-        return {"volume": f"{device.volume_percent:.0f}%"}
+        return {"volume": round(device.volume_percent)}
     except Exception as e:
         raise RuntimeError(f"Failed to set volume: {e}")
 
@@ -24,7 +26,7 @@ def increase_volumeby(amount: int):
         device = AudioUtilities.GetSpeakers()
         new_volume = min(device.volume_percent + amount, 100)
         device.volume_percent = new_volume
-        return {"volume": f"{device.volume_percent:.0f}%"}
+        return {"volume": round(device.volume_percent)}
     except Exception as e:
         raise RuntimeError(f"Failed to increase volume: {e}")
 
@@ -34,7 +36,7 @@ def decrease_volumeby(amount: int):
         device = AudioUtilities.GetSpeakers()
         new_volume = max(device.volume_percent - amount, 0)
         device.volume_percent = new_volume
-        return {"volume": f"{device.volume_percent:.0f}%"}
+        return {"volume": round(device.volume_percent)}
     except Exception as e:
         raise RuntimeError(f"Failed to decrease volume: {e}")
 

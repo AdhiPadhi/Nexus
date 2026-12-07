@@ -40,7 +40,7 @@ TOOL_DEFINITIONS ={
 
     "set_volume": ToolDefinition(
         name="set_volume",
-        description="Set the volume of the device",
+        description="Set the volume of the device to an absolute percentage between 0 and 100",
         parameters={"type": "object","properties":{"level":{"type": "integer", "minimum": 0, "maximum": 100}},"required":["level"]},
         requires_approval=False
     ),

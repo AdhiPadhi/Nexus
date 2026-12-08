@@ -62,9 +62,9 @@ def current_wifi():
         for line in lines:
             if "SSID" in line and "BSSID" not in line:
                 ssid = line.split(":", 1)[1].strip()
-                return {"SSID": ssid}
+                return {"Wifi Name": ssid}
         
-        return {"SSID": None}
+        return {"Wifi Name": None}
     except Exception as e:
         raise RuntimeError(f"Error retrieving current Wi-Fi network: {e}")
 
@@ -107,13 +107,25 @@ def connect_wifi(ssid, password=None):
             raise RuntimeError(result.stdout or result.stderr)
 
         time.sleep(5)
-        connected = current_wifi()["SSID"] == ssid
+        connected = current_wifi()["Wifi Name"] == ssid
         if not connected and password:
         
             subprocess.run(["netsh", "wlan", "delete", "profile", f"name={ssid}"], capture_output=True, text=True)
-        return {"connect": connected}
+        return {"connected": connected}
     except Exception as e:
         raise RuntimeError(f"Error connecting to Wi-Fi network '{ssid}': {e}")
     finally:
         if path and os.path.exists(path):
             os.remove(path) 
+
+
+import ctypes, sys
+
+if not ctypes.windll.shell32.IsUserAnAdmin():
+    ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, " ".join(f'"{a}"' for a in sys.argv), None, 1)
+    sys.exit()
+
+
+subprocess.run(["netsh", "interface", "set", "interface", "Wi-Fi", "disabled"])   # off
+
+print(connect_wifi("Abhinav's S25","82211456"))

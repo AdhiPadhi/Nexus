@@ -16,7 +16,7 @@ def parser(output):
             if current_network:
                 networks.append(current_network)
                 current_network = {}
-            current_network["SSID"] = line.split(":",1)[1].strip()
+            current_network["Wifi Name"] = line.split(":",1)[1].strip()
     
     if current_network:
         networks.append(current_network)
@@ -24,7 +24,7 @@ def parser(output):
     return networks
 
 
-def scan_wifi():
+def get_availablenetworks():
 
     try:
         iface = pywifi.PyWiFi().interfaces()[0]
@@ -70,15 +70,15 @@ def current_wifi():
 
 
 
-def connect_wifi(ssid, password=None):
+def connect_wifi(wifiname, password=None):
     path = None
     try:
       
         if password:
             profile = f"""<?xml version="1.0"?>
 <WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">
-    <name>{escape(ssid)}</name>
-    <SSIDConfig><SSID><name>{escape(ssid)}</name></SSID></SSIDConfig>
+    <name>{escape(wifiname)}</name>
+    <SSIDConfig><SSID><name>{escape(wifiname)}</name></SSID></SSIDConfig>
     <connectionType>ESS</connectionType>
     <connectionMode>auto</connectionMode>
     <MSM><security>
@@ -102,18 +102,20 @@ def connect_wifi(ssid, password=None):
             if result.returncode != 0:
                 raise RuntimeError(result.stdout or result.stderr)
 
-        result = subprocess.run(["netsh", "wlan", "connect", f"name={ssid}"],capture_output=True, text=True)
+        result = subprocess.run(["netsh", "wlan", "connect", f"name={wifiname}"],capture_output=True, text=True)
         if result.returncode != 0:
             raise RuntimeError(result.stdout or result.stderr)
 
         time.sleep(5)
-        connected = current_wifi()["Wifi Name"] == ssid
+        connected = current_wifi()["Wifi Name"] == wifiname
         if not connected and password:
         
-            subprocess.run(["netsh", "wlan", "delete", "profile", f"name={ssid}"], capture_output=True, text=True)
+            subprocess.run(["netsh", "wlan", "delete", "profile", f"name={wifiname}"], capture_output=True, text=True)
         return {"connected": connected}
     except Exception as e:
-        raise RuntimeError(f"Error connecting to Wi-Fi network '{ssid}': {e}")
+        raise RuntimeError(f"Error connecting to Wi-Fi network '{wifiname}': {e}")
     finally:
         if path and os.path.exists(path):
             os.remove(path) 
+
+

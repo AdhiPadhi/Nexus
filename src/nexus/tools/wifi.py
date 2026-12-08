@@ -117,15 +117,3 @@ def connect_wifi(ssid, password=None):
     finally:
         if path and os.path.exists(path):
             os.remove(path) 
-
-
-import ctypes, sys
-
-if not ctypes.windll.shell32.IsUserAnAdmin():
-    ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, " ".join(f'"{a}"' for a in sys.argv), None, 1)
-    sys.exit()
-
-
-subprocess.run(["netsh", "interface", "set", "interface", "Wi-Fi", "disabled"])   # off
-
-print(connect_wifi("Abhinav's S25","82211456"))

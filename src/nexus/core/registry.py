@@ -1,7 +1,8 @@
 from nexus.core.schemas import ToolDefinition
 from nexus.tools.display import get_brightness, set_brightness, increase_brightnessby, decrease_brightnessby
 from nexus.tools.audio import unmute_volume, mute_volume,get_volume, set_volume, increase_volumeby, decrease_volumeby
-
+from nexus.tools.wifi import connect_wifi, current_wifi, disconnect_wifi, get_availablenetworks
+from nexus.tools.application import open_app
 
 TOOL_DEFINITIONS ={
     "set_brightness": ToolDefinition(
@@ -69,6 +70,36 @@ TOOL_DEFINITIONS ={
         parameters={},
         requires_approval=False
     ),
+    "connect_wifi": ToolDefinition(
+        name="connect_wifi",
+        description="Connect to a Wi-Fi network with the given SSID and optional password",
+        parameters={"type": "object","properties":{"ssid":{"type": "string"},"password":{"type": "string"}},"required":["ssid"]},
+        requires_approval=False
+    ),
+    "get_availablenetworks": ToolDefinition(
+        name="get_availablenetworks",
+        description="Get a list of available Wi-Fi networks",
+        parameters={},
+        requires_approval=False
+    ),
+    "current_wifi": ToolDefinition(
+        name="current_wifi",
+        description="Get the name of the currently connected Wi-Fi network",
+        parameters={},
+        requires_approval=False
+    ),
+    "disconnect_wifi": ToolDefinition(
+        name="disconnect_wifi",
+        description="Disconnect from the current Wi-Fi network",
+        parameters={},
+        requires_approval=False
+    ),
+    "open_app": ToolDefinition(
+        name="open_app",
+        description="Open a specified application on the system",
+        parameters={"type": "object","properties":{"name":{"type": "string"}},"required":["name"]},
+        requires_approval=False
+    ),
 }
 
 TOOLS={"set_brightness": set_brightness,
@@ -80,5 +111,10 @@ TOOLS={"set_brightness": set_brightness,
         "get_volume": get_volume,
         "set_volume": set_volume,
         "increase_volumeby": increase_volumeby,
-        "decrease_volumeby": decrease_volumeby
+        "decrease_volumeby": decrease_volumeby,
+        "connect_wifi": connect_wifi,
+        "get_availablenetworks": get_availablenetworks,
+        "current_wifi": current_wifi,
+        "disconnect_wifi": disconnect_wifi,
+        "open_app": open_app
        }

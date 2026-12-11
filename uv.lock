@@ -536,6 +536,7 @@ dependencies = [
     { name = "psutil" },
     { name = "pycaw" },
     { name = "pydantic" },
+    { name = "pywifi" },
     { name = "screen-brightness-control" },
     { name = "torch" },
     { name = "transformers" },
@@ -555,6 +556,7 @@ requires-dist = [
     { name = "psutil", specifier = ">=7.2.2" },
     { name = "pycaw", specifier = ">=20260927" },
     { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "pywifi", specifier = ">=1.1.12" },
     { name = "screen-brightness-control", specifier = ">=0.27.2" },
     { name = "torch", specifier = ">=2.15.0" },
     { name = "transformers", specifier = ">=5.25.0" },
@@ -1025,6 +1027,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz", hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b", size = 1797555, upload-time = "2026-10-27T21:30:20.728Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl", hash = "sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588", size = 411776, upload-time = "2026-10-27T21:30:19.131Z" },
+]
+
+[[package]]
+name = "pywifi"
+version = "1.1.12"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/83/af4c284db4a9c87af92525f1d755426e9dc04aef80be8c54b0ae6628105d/pywifi-1.1.12.tar.gz", hash = "sha256:6da15de5d573635a461a95919920788b6f61748e1bd93a5e3504f456cf2e8bcc", size = 13071, upload-time = "2019-01-26T15:10:05.492Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/55/170a52685eeefeab36bfaf26bdca629263a0a28efffc3b556b2cc86ab966/pywifi-1.1.12-py3-none-any.whl", hash = "sha256:d1b79d9ff054eef1aca4ab97f2641650d001d6740bfa7666a7d9506bcfb8459b", size = 15693, upload-time = "2019-01-26T15:10:04.169Z" },
 ]
 
 [[package]]

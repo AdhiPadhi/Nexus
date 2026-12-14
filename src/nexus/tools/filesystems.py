@@ -134,7 +134,3 @@ def find_folder(name: str, max_results: int = 1):
     except Exception as e:
         raise RuntimeError(f"Failed to search for folder '{name}': {e}")
 
-
-
-# def delete_file(path:str):
-#     return

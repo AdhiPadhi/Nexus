@@ -72,8 +72,8 @@ TOOL_DEFINITIONS ={
     ),
     "connect_wifi": ToolDefinition(
         name="connect_wifi",
-        description="Connect to a Wi-Fi network with the given SSID and optional password",
-        parameters={"type": "object","properties":{"ssid":{"type": "string"},"password":{"type": "string"}},"required":["ssid"]},
+        description="Connect to a Wi-Fi network with the given name and optional password",
+        parameters={"type": "object","properties":{"wifiname":{"type": "string"},"password":{"type": "string"}},"required":["wifiname"]},
         requires_approval=False
     ),
     "get_availablenetworks": ToolDefinition(

@@ -1,136 +1,144 @@
 import os
 from pathlib import Path
-import shutil
 
-ROOT = Path(r'C:/Users')
+ROOT = Path.home().resolve()
 
-BLOCKED = {".exe", ".bat", ".cmd", ".ps1", ".vbs", ".msi", ".js", ".lnk", ".scr"}
+BLOCKED = {
+    ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".msi",
+    ".js", ".lnk", ".scr", ".com", ".hta", ".reg",
+    ".wsf", ".pif", ".cpl", ".py", ".pyw", ".jar", ".url"
+}
+
+
+def validate_path(path: str):
+    if not path or not path.strip():
+        raise ValueError("Path cannot be empty")
+
+    target = Path(path.strip()).expanduser().resolve()
+
+    if not target.is_relative_to(ROOT):
+        raise PermissionError(f"Only paths inside {ROOT} are allowed")
+
+    if any(":" in part for part in target.parts[1:]):
+        raise ValueError("Invalid path")
+
+    return target
+
+
+def validate_name(name: str):
+    name = name.strip()
+
+    if not name or name in {".", ".."}:
+        raise ValueError("Invalid name")
+
+    if any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name):
+        raise ValueError("Invalid characters in name")
+
+    if name.endswith("."):
+        raise ValueError("Invalid name")
+
+    if Path(name).is_reserved():
+        raise ValueError("Reserved Windows name")
+
+    return name
+
 
 def open_path(path: str):
+    target = validate_path(path)
 
-    try:
-        if not path or not path.strip():
-            raise ValueError("path cannot be empty")
+    if not target.exists():
+        raise FileNotFoundError(f"Path not found: {target}")
 
-        target = Path(path.strip()).resolve()
-
-        if not target.exists():
-            raise FileNotFoundError(f"Path not found: {target}")
-        if ROOT.resolve() not in [target, *target.parents]:
-            raise PermissionError(f"Only paths inside {ROOT} can be opened")
-
-        kind = "folder" if target.is_dir() else "file"
-        if kind == "file" and target.suffix.lower() in BLOCKED:
+    if target.is_dir():
+        kind = "folder"
+    elif target.is_file():
+        kind = "file"
+        if target.suffix.lower() in BLOCKED:
             raise PermissionError(f"Opening {target.suffix} files is not allowed")
+    else:
+        raise ValueError("Unsupported path type")
 
-        os.startfile(target)
-        return {"opened": str(target), "type": kind}
-    except Exception as e:
-        raise RuntimeError(f"Failed to open '{path}': {e}")
+    os.startfile(str(target))
 
-
+    return {"opened": str(target), "type": kind}
 
 
 def create_folder(name: str, directory: str):
+    name = validate_name(name)
+    base = validate_path(directory)
 
-    try:
-        if not name or not name.strip():
-            raise ValueError("name cannot be empty")
-        name = name.strip()
-        if Path(name).name != name:
-            raise ValueError("name must be a folder name only, not a path")
+    if not base.is_dir():
+        raise FileNotFoundError(f"Directory not found: {base}")
 
-        if not directory or not directory.strip():
-            raise ValueError("directory cannot be empty")
-        base = Path(directory.strip()).resolve()
-        if not base.is_dir():
-            raise FileNotFoundError(f"Directory not found: {base}")
+    folder = validate_path(str(base / name))
+    folder.mkdir(exist_ok=False)
 
-        folder = base / name
-        if folder.exists():
-            raise FileExistsError(f"A file with this name already exists: {folder}")
-
-        folder.mkdir()
-        return {"path": str(folder), "created": True}
-    except Exception as e:
-        raise RuntimeError(f"Failed to create folder '{name}': {e}")
+    return {"path": str(folder), "created": True}
 
 
 def create_file(name: str, directory: str):
-    try:
-        if not name or not name.strip():
-            raise ValueError("name cannot be empty")
-        name = name.strip()
-        if Path(name).name != name:
-            raise ValueError("name must be a file name only, not a path")
+    name = validate_name(name)
+    base = validate_path(directory)
 
-        if directory.strip():
-            base = Path(directory.strip()).resolve()
-            if not base.is_dir():
-                raise FileNotFoundError(f"Directory not found: {base}")
-        else:
-            raise ValueError("directory cannot be empty")
-        file = base / name
+    if not base.is_dir():
+        raise FileNotFoundError(f"Directory not found: {base}")
 
-        if file.exists():
-            raise FileExistsError(f"File already exists: {file}")
+    file = validate_path(str(base / name))
+    file.touch(exist_ok=False)
 
-        file.touch() 
+    return {"path": str(file), "created": True}
 
-        return {"path": str(file)}
-    except Exception as e:
-        raise RuntimeError(f"Failed to create file '{name}': {e}")
 
+def search_paths(name, base, max_results, search_folders):
+    if not name or not name.strip():
+        raise ValueError("Name cannot be empty")
+
+    if type(max_results) is not int or not 1 <= max_results <= 100:
+        raise ValueError("max_results must be between 1 and 100")
+
+    if not base.is_dir():
+        raise FileNotFoundError(f"Directory not found: {base}")
+
+    target = name.strip().casefold()
+    matches = []
+
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [
+            d for d in dirnames
+            if not (Path(dirpath) / d).is_symlink()
+            and not getattr(Path(dirpath) / d, "is_junction", lambda: False)()
+            and (Path(dirpath) / d).resolve().is_relative_to(ROOT)
+        ]
+
+        entries = dirnames if search_folders else filenames
+
+        for entry in entries:
+            if target in entry.casefold():
+                path = Path(dirpath) / entry
+
+                if not path.resolve().is_relative_to(ROOT):
+                    continue
+
+                matches.append(str(path))
+
+                if len(matches) > max_results:
+                    return {
+                        "matches": matches[:max_results],
+                        "count": max_results,
+                        "truncated": True
+                    }
+
+    return {
+        "matches": matches,
+        "count": len(matches),
+        "truncated": False
+    }
 
 
 def find_file(name: str, folder: str = "", max_results: int = 1):
-
-    try:
-        if not name or not name.strip():
-            raise ValueError("name cannot be empty")
-
-        if folder.strip():              
-            base = Path(folder).resolve()
-        else:                          
-            base = ROOT
-
-        if not base.is_dir():
-            raise FileNotFoundError(f"Folder not found: {base}")
-
-        target = name.strip().lower()
-        matches = []
-
-        for dirpath, _, filenames in os.walk(base):
-            for f in filenames:
-                f_lower = f.lower()
-                if (target in f_lower):
-                    matches.append(str(Path(dirpath) / f))
-                    if len(matches) >= max_results:
-                        return {"matches": matches, "count": len(matches), "truncated": True}
-
-        return {"matches": matches, "count": len(matches), "truncated": False}
-    except Exception as e:
-        raise RuntimeError(f"Failed to search for file '{name}': {e}")
-
+    base = validate_path(folder) if folder.strip() else ROOT
+    return search_paths(name, base, max_results, False)
 
 
 def find_folder(name: str, max_results: int = 1):
-    try:
-        if not name or not name.strip():
-            raise ValueError("name cannot be empty")
-        
-        target = name.strip().lower()
-        matches = []
-
-        for dirpath, dirnames, _ in os.walk(ROOT):
-            for d in dirnames:
-                d_lower = d.lower()
-                if (target in d_lower):
-                    matches.append(str(Path(dirpath) / d))
-                    if len(matches) >= max_results:
-                        return {"matches": matches, "count": len(matches)}
-
-        return {"matches": matches, "count": len(matches)}
-    except Exception as e:
-        raise RuntimeError(f"Failed to search for folder '{name}': {e}")
-
+    return search_paths(name, ROOT, max_results, True)

@@ -8,17 +8,11 @@ def main():
         if prompt.lower() == "exit":
             break
 
-        try:
-            results = run_agent(prompt)
+        if not prompt:
+            continue
 
-            if not results:
-                print("No actions executed.")
-
-            for result in results:
-                print(result.model_dump())
-
-        except Exception as e:
-            print("Error:", e)
+        response = run_agent(prompt)
+        print("Nexus:", response)
 
 
 if __name__ == "__main__":

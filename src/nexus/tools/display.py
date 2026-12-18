@@ -1,5 +1,6 @@
 import screen_brightness_control as sbc
-
+import logging
+logging.getLogger("screen_brightness_control.windows").setLevel(logging.ERROR)
 def get_brightness():
     try:
         brightness = sbc.get_brightness(display=0)
